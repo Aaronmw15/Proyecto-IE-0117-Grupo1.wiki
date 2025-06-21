@@ -1,3 +1,59 @@
-Este proyecto tiene como objetivo comprender el proceso de implementación de un modulo dentro del kernel de Linux que interactue con hardware externo (LED) y responda a eventos del espacio de usuario. Siguiendo este objetivo, se optó por monitorear la apertura y cierre de un archivo. 
+
+# Presentación
+Este proyecto tiene como objetivo comprender el proceso de implementación de un modulo dentro del kernel de Linux que interactue con hardware externo (LED) y responda a eventos del espacio de usuario. Siguiendo este objetivo, se optó por monitorear la apertura y cierre de un archivo. Como cada editor de texto tiene una forma distinta de trabajar con archivos, se optó por diseñar el proyecto para trabajar con uno solo, se decidió usar mousepad.
+
+# Requisitos
+## Hardware
+- Raspberry pi 4 
+
+## Software
+- Ubuntu
+- mousepad
+
+## Dependencias
+- pgrep
+- inotify-tools
+
+# Instalación y Configuración
+## Ensamblaje
+aqui va como se arma el proyecto en el protoboard
+
+## Configuración del demonio
+- primero, dentro del archivo monitoreo_led.sh, en la linea 5, después de FILE debe estar la ruta al escritorio  
+FILE=/home/tu-usuario/Escritorio/monitoreo_led.txt
+- El archivo monitoreo_led.sh debe tener permisos de ejecución,   
+chmod +x monitoreo_led.sh
+- mover o copiar el archivo monitoreo_led/sh a /usr/local/bin  
+sudo cp monitoreo_led.sh /usr/local/bin/monitoreo_led.sh para copiar    
+sudo mv monitoreo_led.sh /usr/local/bin/monitoreo_led.sh para mover  
+
+- luego se debe mover o copiar el archivo monitoreo_led.ervice a etc/systemctl/system, 
+ sudo cp monitoreo_led.service etc/systemctl/system/monitoreo_led.service para copiar
+ sudo mv monitoreo_led.service etc/systemctl/system/monitoreo_led.service para mover
+
+### Habilitar el servicio 
+- Ejecutar en la terminal
 
 
+| Comando                                                        | Descripción                                                                 |
+|----------------------------------------------------------------|-----------------------------------------------------------------------------|
+| `sudo systemctl daemon-reload`                                 | Recarga la configuración de los servicios  |
+| `sudo systemctl enable monitor_led.service`                    | Habilita el servicio para que se inicie automáticamente al arrancar el sistema |
+| `sudo systemctl start monitor_led.service`                     | Inicia la ejecución del servicio                             |
+| `journalctl -u monitor_led.service -f`                         | Este no es necesario. Muestra en tiempo real la salida (logs) del servicio                       |
+### Deshabilitar el servicio (de ser necesario)
+- Ejecutar en la terminal
+
+| Comando                                                        | Descripción                                                                 |
+|----------------------------------------------------------------|-----------------------------------------------------------------------------|
+| `sudo systemctl stop monitor_led.service`                      | Detiene la ejecución del servicio                                          |
+| `sudo systemctl disable monitor_led.service`                   | Deshabilita el inicio automático del servicio                              |
+
+# Cómo trabaja el proyecto?
+## monitoreo_led.sh
+- Verifica si el archivo que se quiere monitorear existe, de lo contrario, crea un archivo llamado monitoreo_led.txt
+- Verifica si las pgrep y inotify-tools están instalados
+- Ejecuta una función en segundo plano que emplea pgrep para verificar constantemente si el editor tiene el archivo abierto, y solicita al modulo que encienda o apague el led dependiendo de si está abierto o cerrado.
+- Al mismo tiempo utiliza inotifywait para revisar eventos de apertura o guardado que involucren al archivo
+## monitoreo_led.service
+- Se encarga de configurar un demonio que ejecuta el archivo monitoreo_led.sh de forma contínua, con permisos de superusuario
