@@ -29,6 +29,13 @@ Este proyecto tiene como objetivo comprender el proceso de implementación de un
 - inotify-tools
 
 # Instalación y Configuración
+## Que archivos descargar?
+Para hacer funcionar este proyecto correctamente, es necesario descargar solamente los siguientes archivos
+- monitoreo_led.sh
+- monitoreo_led.service
+
+El resto de archivos son opcionales, y estan principalmente para fines didacticos.< 
+
 ## Ensamblaje
 aqui va como se arma el proyecto en el protoboard
 
