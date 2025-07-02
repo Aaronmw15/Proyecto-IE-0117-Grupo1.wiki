@@ -31,8 +31,10 @@ Este proyecto tiene como objetivo comprender el proceso de implementación de un
 # Instalación y Configuración
 ## Que archivos descargar?
 Para hacer funcionar este proyecto correctamente, es necesario descargar solamente los siguientes archivos
-- monitoreo_led.sh
-- monitoreo_led.service
+- monitoreo_led.sh → Código encargado de monitorear el .txt.
+- monitoreo_led.service → Archivo necesario para instaurar el demonio.
+- led_module.c → Contiene el código fuente del módulo del kernel.
+- Makefile → Archivo necesario para compilar el módulo usando el sistema Kbuild.
 
 El resto de archivos son opcionales, y estan principalmente para fines didacticos.< 
 
@@ -40,10 +42,14 @@ El resto de archivos son opcionales, y estan principalmente para fines didactico
 aqui va como se arma el proyecto en el protoboard
 
 ## Configuración del demonio
-- primero, dentro del archivo monitoreo_led.sh, en la linea 5, después de FILE debe estar la ruta al escritorio  
-FILE=/home/tu-usuario/Escritorio/monitoreo_led.txt
-- El archivo monitoreo_led.sh debe tener permisos de ejecución,   
+- primero, dentro del archivo _monitoreo_led.sh_, en la linea 5, después de _FILE_ debe estar la ruta al escritorio
+```bash  
+FILE=/home/tu-usuario/Escritorio/monitoreo_led.txt #ejemplo
+```
+- El archivo _monitoreo_led.sh_ debe tener permisos de ejecución
+```bash   
 chmod +x monitoreo_led.sh
+```
 - mover o copiar el archivo monitoreo_led/sh a /usr/local/bin  
 sudo cp monitoreo_led.sh /usr/local/bin/monitoreo_led.sh para copiar    
 sudo mv monitoreo_led.sh /usr/local/bin/monitoreo_led.sh para mover  
