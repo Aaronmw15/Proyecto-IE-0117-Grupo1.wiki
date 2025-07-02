@@ -27,6 +27,7 @@ Este proyecto tiene como objetivo comprender el proceso de implementación de un
 - Tarjeta de memoria micro SD de +16gb
 - LED
 - Resistencia de 100Ω o 200Ω 
+- Cable jumper macho-hembra
 
 ## Software
 - Ubuntu
