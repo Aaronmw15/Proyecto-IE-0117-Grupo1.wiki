@@ -24,6 +24,9 @@ Este proyecto tiene como objetivo comprender el proceso de implementación de un
 # Requisitos
 ## Hardware
 - Raspberry pi 4 
+- Tarjeta de memoria micro SD de +16gb
+- LED
+- Resistencia de 100Ω o 200Ω 
 
 ## Software
 - Ubuntu
