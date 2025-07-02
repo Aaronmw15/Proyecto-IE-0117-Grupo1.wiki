@@ -31,14 +31,22 @@ Este proyecto tiene como objetivo comprender el proceso de implementación de un
 # Instalación y Configuración
 ## Que archivos descargar?
 Para hacer funcionar este proyecto correctamente, es necesario descargar solamente los siguientes archivos
-- monitoreo_led.sh 
-- monitoreo_led.service 
-- led_module.c
-- Makefile 
-Nota: Todos los detalles para el correcto uso de estos archivos se encuentra en el README del proyecto y el resto de archivos son opcionales, están presentes por fines didacticos.< 
+```monitoreo_led.sh ```
+```monitoreo_led.service``` 
+```led_module.c```
+```Makefile```
+ 
+>Nota: Todos los detalles para el correcto uso de estos archivos se encuentra en el README del proyecto y el resto de archivos son opcionales, están presentes por fines didacticos.< 
 
 ## Ensamblaje
-aqui va como se arma el proyecto en el protoboard
+Para ejecutar este proyecto correctamente, además de encender la Raspberry Pi y conectar sus periféricos básicos (monitor, teclado, mouse y red), fue necesario montar un pequeño circuito electrónico sobre una protoboard utilizando los pines GPIO de la Raspberry Pi. El propósito de este circuito es permitir el encendido y apagado de un LED en respuesta a comandos enviados desde el espacio de usuario, a través del módulo del kernel desarrollado.
+La conexión del circuito se realizó de la siguiente manera:
+- El pin físico 13 de la Raspberry Pi (correspondiente a GPIO27) se conectó a una resistencia limitadora de corriente.
+- Esta resistencia se conectó en serie con el ánodo del LED (la pata más larga).
+- El cátodo del LED (la pata más corta) se conectó al pin físico 6 de la Raspberry Pi, que actúa como tierra (GND).
+- Todos los componentes se conectaron mediante cables tipo jumper y se montaron sobre una protoboard para facilitar el ensamblaje y la organización del circuito.
+Este montaje permite que el módulo del kernel controle el estado lógico del pin GPIO27 para encender o apagar el LED de forma segura.
+>Nota: La resistencia limitadora es necesaria para evitar dañar el LED o el pin GPIO debido a un exceso de corriente. Un valor comúnmente usado es entre 220Ω y 330Ω.<
 
 ## Configuración del demonio
 Primero, dentro del archivo _monitoreo_led.sh_, en la linea 5, después de _FILE_ debe estar la ruta al escritorio
