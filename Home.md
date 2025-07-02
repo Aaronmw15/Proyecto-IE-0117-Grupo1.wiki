@@ -110,5 +110,11 @@ Una parte esencial del proyecto fue el diseño y desarrollo de un módulo cargab
 - Se encarga de configurar un demonio que ejecuta el archivo monitoreo_led.sh de forma contínua, con permisos de superusuario
 ## led_module.c 
 - Contiene el código fuente del módulo del kernel.
+- Define un dispositivo de caracteres que permite controlar el encendido y apagado de un LED conectado al GPIO de la Raspberry Pi.
+- Establece una interfaz de comunicación entre el espacio de usuario y el kernel mediante operaciones de escritura sobre un archivo en /dev.
+- Controla directamente el estado lógico del pin GPIO a través de las funciones de la API del kernel.
 ## Makefile 
 -  Archivo encargado de compilar el módulo usando el sistema Kbuild.
+- Define las reglas necesarias para generar el archivo .ko a partir del código fuente.
+- Permite compilar el módulo contra los encabezados del kernel activo en la Raspberry Pi.
+- Es fundamental para integrar el módulo correctamente con el sistema operativo y asegurar su compatibilidad.
