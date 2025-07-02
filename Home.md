@@ -31,33 +31,34 @@ Este proyecto tiene como objetivo comprender el proceso de implementación de un
 # Instalación y Configuración
 ## Que archivos descargar?
 Para hacer funcionar este proyecto correctamente, es necesario descargar solamente los siguientes archivos
-- monitoreo_led.sh → Código encargado de monitorear el .txt.
-- monitoreo_led.service → Archivo necesario para instaurar el demonio.
-- led_module.c → Contiene el código fuente del módulo del kernel.
-- Makefile → Archivo necesario para compilar el módulo usando el sistema Kbuild.
-
-El resto de archivos son opcionales, y estan principalmente para fines didacticos.< 
+- monitoreo_led.sh 
+- monitoreo_led.service 
+- led_module.c
+- Makefile 
+Nota: Todos los detalles para el correcto uso de estos archivos se encuentra en el README del proyecto y el resto de archivos son opcionales, están presentes por fines didacticos.< 
 
 ## Ensamblaje
 aqui va como se arma el proyecto en el protoboard
 
 ## Configuración del demonio
-- primero, dentro del archivo _monitoreo_led.sh_, en la linea 5, después de _FILE_ debe estar la ruta al escritorio
+Primero, dentro del archivo _monitoreo_led.sh_, en la linea 5, después de _FILE_ debe estar la ruta al escritorio
 ```bash  
 FILE=/home/tu-usuario/Escritorio/monitoreo_led.txt #ejemplo
 ```
-- El archivo _monitoreo_led.sh_ debe tener permisos de ejecución
+El archivo _monitoreo_led.sh_ debe tener permisos de ejecución
 ```bash   
 chmod +x monitoreo_led.sh
 ```
-- mover o copiar el archivo monitoreo_led/sh a /usr/local/bin  
-sudo cp monitoreo_led.sh /usr/local/bin/monitoreo_led.sh para copiar    
-sudo mv monitoreo_led.sh /usr/local/bin/monitoreo_led.sh para mover  
-
-- luego se debe mover o copiar el archivo monitoreo_led.ervice a etc/systemctl/system, 
- sudo cp monitoreo_led.service etc/systemctl/system/monitoreo_led.service para copiar
- sudo mv monitoreo_led.service etc/systemctl/system/monitoreo_led.service para mover
-
+Mover o copiar el archivo _monitoreo_led/sh_ a _/usr/local/bin_  
+```bash
+sudo cp monitoreo_led.sh /usr/local/bin/monitoreo_led.sh #para copiar    
+sudo mv monitoreo_led.sh /usr/local/bin/monitoreo_led.sh #para mover  
+```
+Luego se debe mover o copiar el archivo _monitoreo_led.ervice_ a _etc/systemctl/system_ 
+```bash
+ sudo cp monitoreo_led.service etc/systemctl/system/monitoreo_led.service #para copiar
+ sudo mv monitoreo_led.service etc/systemctl/system/monitoreo_led.service #para mover
+```
 ### Habilitar el servicio 
 - Ejecutar en la terminal
 
@@ -76,6 +77,21 @@ sudo mv monitoreo_led.sh /usr/local/bin/monitoreo_led.sh para mover
 | `sudo systemctl stop monitor_led.service`                      | Detiene la ejecución del servicio                                          |
 | `sudo systemctl disable monitor_led.service`                   | Deshabilita el inicio automático del servicio                              |
 
+## Implementación del módulo del kernel
+Una parte esencial del proyecto fue el diseño y desarrollo de un módulo cargable del kernel de Linux (LKM), el cual se encarga de controlar directamente el encendido y apagado del LED conectado al pin GPIO27 (correspondiente al GPIO539 a nivel del sistema). El objetivo principal del módulo es permitir que el espacio de usuario controle el estado del LED a través de la escritura en un dispositivo de caracteres virtual expuesto en /dev/led_control. Esta funcionalidad satisface el objetivo de establecer una comunicación entre user space y kernel space mediante un archivo virtual.
+### Funcionalidades implementadas 
+- Registro de un dispositivo de caracteres con nombre /dev/led_control.
+- Asignación segura del recurso GPIO (539) y configuración como salida.
+- Manejo de la escritura desde userspace para interpretar comandos de encendido o apagado ("on" o "off").
+- Control de encendido y apagado del LED mediante llamadas al subsistema GPIO.
+- Liberación de recursos y apagado del LED al descargar el módulo.
+- Registro de mensajes informativos en el log del kernel para facilitar el seguimiento del comportamiento del módulo.
+### Flujo general de funcionamiento
+1. Durante la inicialización del módulo (```led_init```), se solicita el GPIO 539 y se configura como salida. Si el GPIO no está disponible o ya está en uso, el módulo no se carga.
+2. Se registra un dispositivo de caracteres y se crea la clase correspondiente para que el dispositivo aparezca en _/dev/led_control_.
+3. La función de escritura (```dev_write```) recibe cadenas de texto desde user space. Si el texto recibido es "on", se enciende el LED. Si es "off", se apaga.
+4. Al descargar el módulo (```led_exit```), se apaga el LED, se libera el GPIO y se destruyen las estructuras registradas (dispositivo, clase, número mayor).
+
 # ¿Cómo trabaja el proyecto?
 ## monitoreo_led.sh
 - Verifica si el archivo que se quiere monitorear existe, de lo contrario, crea un archivo llamado monitoreo_led.txt
@@ -84,3 +100,7 @@ sudo mv monitoreo_led.sh /usr/local/bin/monitoreo_led.sh para mover
 - Al mismo tiempo utiliza inotifywait para revisar eventos de apertura o guardado que involucren al archivo
 ## monitoreo_led.service
 - Se encarga de configurar un demonio que ejecuta el archivo monitoreo_led.sh de forma contínua, con permisos de superusuario
+## led_module.c 
+- Contiene el código fuente del módulo del kernel.
+## Makefile 
+-  Archivo encargado de compilar el módulo usando el sistema Kbuild.
